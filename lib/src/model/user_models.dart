@@ -166,6 +166,7 @@ class UserInfo {
     required this.email,
     this.firstName,
     this.lastName,
+    this.avatarVersion,
   });
 
   final UserId id;
@@ -173,11 +174,24 @@ class UserInfo {
   String? firstName;
   String? lastName;
 
+  /// The profile photo's version (SENTIENT `additionalInfo.avatarVersion`),
+  /// or null when the user has no photo.
+  Object? avatarVersion;
+
   UserInfo.fromJson(Map<String, dynamic> json)
       : id = UserId.fromJson(json['id']),
         email = json['email'],
         firstName = json['firstName'],
-        lastName = json['lastName'];
+        lastName = json['lastName'],
+        avatarVersion = avatarVersionIn(json);
+
+  /// `avatarVersion` at the top level (alarm assignee) or in `additionalInfo`
+  /// (a user); null when there is no photo.
+  static Object? avatarVersionIn(Map<String, dynamic>? json) {
+    final info = json?['additionalInfo'];
+    final v = json?['avatarVersion'] ?? (info is Map ? info['avatarVersion'] : null);
+    return (v is num || (v is String && v.isNotEmpty)) ? v : null;
+  }
 }
 
 class UsersAssignQuery {

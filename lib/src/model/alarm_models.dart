@@ -196,11 +196,25 @@ class AlarmAssignee {
   String? lastName;
   String email;
 
+  /// The assignee's profile photo version, or null when they have none.
+  Object? avatarVersion;
+
   AlarmAssignee.fromJson(Map<String, dynamic> json)
-      : id = json['id'] != null ? UserId.fromJson(json['id']) : null,
+      : id = _userId(json['id']),
         firstName = json['firstName'],
         lastName = json['lastName'],
-        email = json['email'];
+        email = json['email'] ?? '',
+        avatarVersion = UserInfo.avatarVersionIn(json);
+
+  /// ThingsBoard writes `{"entityType":"USER","id":"…"}`; SENTIENT servers
+  /// up to 4.4.3.10 wrote the bare uuid string. Reading only the first made
+  /// one assigned alarm fail the whole alarm list.
+  static UserId? _userId(Object? v) {
+    if (v is Map<String, dynamic>) return UserId.fromJson(v);
+    if (v is Map) return UserId.fromJson(Map<String, dynamic>.from(v));
+    if (v is String && v.isNotEmpty) return UserId(v);
+    return null;
+  }
 
   @override
   String toString() {
