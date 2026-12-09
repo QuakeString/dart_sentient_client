@@ -24,4 +24,16 @@ void main() {
     expect(a.id, isNull);
     expect(a.email, '');
   });
+
+  test('the photo version is read for assignees and users', () {
+    final a = AlarmAssignee.fromJson({'id': uuid, 'email': 'ps@example.com', 'avatarVersion': 1795798534905});
+    expect(a.avatarVersion, 1795798534905);
+    final u = UserInfo.fromJson({
+      'id': {'entityType': 'USER', 'id': uuid},
+      'email': 'ps@example.com',
+      'additionalInfo': {'avatarVersion': 7},
+    });
+    expect(u.avatarVersion, 7);
+    expect(UserInfo.fromJson({'id': {'entityType': 'USER', 'id': uuid}, 'email': 'x'}).avatarVersion, isNull);
+  });
 }

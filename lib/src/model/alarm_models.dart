@@ -196,11 +196,15 @@ class AlarmAssignee {
   String? lastName;
   String email;
 
+  /// The assignee's profile photo version, or null when they have none.
+  Object? avatarVersion;
+
   AlarmAssignee.fromJson(Map<String, dynamic> json)
       : id = _userId(json['id']),
         firstName = json['firstName'],
         lastName = json['lastName'],
-        email = json['email'] ?? '';
+        email = json['email'] ?? '',
+        avatarVersion = UserInfo.avatarVersionIn(json);
 
   /// ThingsBoard writes `{"entityType":"USER","id":"…"}`; SENTIENT servers
   /// up to 4.4.3.10 wrote the bare uuid string. Reading only the first made
