@@ -100,6 +100,11 @@ class AuditLog extends BaseData<AuditLogId> {
   UserId userId;
   String userName;
   ActionType actionType;
+
+  /// The action as the server sent it (e.g. `TELEMETRY_UPDATED`), so a
+  /// value [ActionType] does not know ([ActionType.UNKNOWN]) can still be
+  /// shown by name.
+  String actionTypeName;
   Map<String, dynamic> actionData;
   ActionStatus actionStatus;
   String? actionFailureDetails;
@@ -114,7 +119,8 @@ class AuditLog extends BaseData<AuditLogId> {
         userId = UserId.fromJson(json['userId']),
         userName = json['userName'],
         actionType = actionTypeFromString(json['actionType']),
-        actionData = json['actionData'],
+        actionTypeName = json['actionType']?.toString() ?? '',
+        actionData = json['actionData'] is Map ? Map<String, dynamic>.from(json['actionData']) : <String, dynamic>{},
         actionStatus = actionStatusFromString(json['actionStatus']),
         actionFailureDetails = json['actionFailureDetails'],
         super.fromJson(json, (id) => AuditLogId(id));
